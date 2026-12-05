@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chicken Wrap Sales Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 18px;
+            background: #f4f5f1;
+            color: #26352b;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+        }
+
+        header {
+            background: #244b35;
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 25px;
+        }
+
+        header p {
+            margin: 0;
+            opacity: .8;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 18px;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px #0000000a;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin: 0 0 15px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            background: #f1f5f0;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .stat small {
+            color: #68766b;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 24px;
+            margin-top: 7px;
+        }
+
+        .revenue {
+            background: #244b35;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .revenue small {
+            color: #d5e4d8;
+        }
+
+        .revenue strong {
+            font-size: 30px;
+        }
+
+        .counter {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .counter:last-child {
+            border-bottom: none;
+        }
+
+        .counter-info strong {
+            display: block;
+            font-size: 15px;
+        }
+
+        .counter-info small {
+            color: #788078;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .controls button {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 22px;
+            cursor: pointer;
+            background: #e8eee9;
+            color: #244b35;
+        }
+
+        .controls button.add {
+            background: #244b35;
+            color: white;
+        }
+
+        .controls button:active {
+            transform: scale(.95);
+        }
+
+        .count {
+            min-width: 22px;
+            text-align: center;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+        }
+
+        .reset,
+        .export,
+        .settings-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .export {
+            background: #244b35;
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .reset {
+            background: #f8e8e6;
+            color: #a23c32;
+        }
+
+        .settings-button {
+            background: #e8eee9;
+            color: #244b35;
+        }
+
+        input {
+            width: 75px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .note {
+            text-align: center;
+            color: #7a857c;
+            font-size: 12px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 400px) {
+            body {
+                padding: 12px;
+            }
+
+            .controls {
+                gap: 7px;
+            }
+
+            .controls button {
+                width: 36px;
+                height: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>🌯 Chicken Wrap Tracker</h1>
+            <p>Wrap & Roll • Event Sales Dashboard</p>
+        </header>
+
+        <!-- SUMMARY -->
+        <div class="summary">
+
+            <div class="stat revenue">
+                <small>Total Revenue</small>
+                <strong id="revenue">RM0.00</strong>
+            </div>
+
+            <div class="stat">
+                <small>Total Wraps Sold</small>
+                <strong id="totalWraps">0</strong>
+            </div>
+
+            <div class="stat">
+                <small>Total Drinks Sold</small>
+                <strong id="totalDrinks">0</strong>
+            </div>
+
+        </div>
+
+        <!-- SET SALES -->
+        <div class="card">
+
+            <h2>🍱 Set Sales (RM8)</h2>
+
+            <p style="font-size:13px;color:#788078">
+                Each set includes one chicken wrap and one iced chocolate.
+            </p>
+
+            <div class="counter">
+                <div class="counter-info">
+                    <strong>Original Set</strong>
+                    <small>Original wrap + drink</small>
+                </div>
+
+                <div class="controls">
+                    <button onclick="change('setOriginal',-1)">−</button>
+                    <span class="count" id="setOriginal">0</span>
+                    <button class="add" onclick="change('setOriginal',1)">+</button>
+                </div>
+            </div>
+
+            <div class="counter">
+                <div class="counter-info">
+                    <strong>Spicy Set</strong>
+                    <small>Spicy wrap + drink</small>
+                </div>
+
+                <div class="controls">
+                    <button onclick="change('setSpicy',-1)">−</button>
+                    <span class="count" id="setSpicy">0</span>
+                    <button class="add" onclick="change('setSpicy',1)">+</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- INDIVIDUAL WRAPS -->
+        <div class="card">
+
+            <h2>🌯 Individual Wrap Sales (RM6)</h2>
+
+            <div class="counter">
+                <div class="counter-info">
+                    <strong>Original Wrap</strong>
+                    <small>Without drink</small>
+                </div>
+
+                <div class="controls">
+                    <button onclick="change('singleOriginal',-1)">−</button>
+                    <span class="count" id="singleOriginal">0</span>
+                    <button class="add" onclick="change('singleOriginal',1)">+</button>
+                </div>
+            </div>
+
+            <div class="counter">
+                <div class="counter-info">
+                    <strong>Spicy Wrap</strong>
+                    <small>Without drink</small>
+                </div>
+
+                <div class="controls">
+                    <button onclick="change('singleSpicy',-1)">−</button>
+                    <span class="count" id="singleSpicy">0</span>
+                    <button class="add" onclick="change('singleSpicy',1)">+</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DRINK SALES -->
+        <div class="card">
+
+            <h2>🥤 Individual Drink Sales (RM3)</h2>
+
+            <div class="counter">
+                <div class="counter-info">
+                    <strong>Iced Chocolate</strong>
+                    <small>Without wrap</small>
+                </div>
+
+                <div class="controls">
+                    <button onclick="change('singleDrink',-1)">−</button>
+                    <span class="count" id="singleDrink">0</span>
+                    <button class="add" onclick="change('singleDrink',1)">+</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- REVENUE BREAKDOWN -->
+        <div class="card">
+
+            <h2>💰 Sales Breakdown</h2>
+
+            <div class="settings-row">
+                <span>Set sales</span>
+                <strong id="setRevenue">RM0.00</strong>
+            </div>
+
+            <div class="settings-row">
+                <span>Individual wraps</span>
+                <strong id="wrapRevenue">RM0.00</strong>
+            </div>
+
+            <div class="settings-row">
+                <span>Individual drinks</span>
+                <strong id="drinkRevenue">RM0.00</strong>
+            </div>
+
+            <hr style="border:0;border-top:1px solid #eee">
+
+            <div class="settings-row">
+                <strong>Total Revenue</strong>
+                <strong id="totalRevenue">RM0.00</strong>
+            </div>
+
+        </div>
+
+        <!-- STOCK SETTINGS -->
+        <div class="card">
+
+            <h2>⚙️ Starting Stock Settings</h2>
+
+            <div class="settings-row">
+                <label>Original starting stock</label>
+                <input id="initialOriginal" type="number" min="0" value="21">
+            </div>
+
+            <div class="settings-row">
+                <label>Spicy starting stock</label>
+                <input id="initialSpicy" type="number" min="0" value="14">
+            </div>
+
+            <button class="settings-button" onclick="saveStock()">
+                Update Starting Stock
+            </button>
+
+        </div>
+
+        <!-- EXPORT CSV -->
+        <button class="export" onclick="exportCSV()">
+            ↓ Download Sales CSV
+        </button>
+
+        <!-- RESET -->
+        <button class="reset" onclick="resetSales()">
+            Reset All Sales
+        </button>
+
+        <p class="note">
+            Sales are automatically saved on this device.<br>
+            Export your sales report before resetting.
+        </p>
+
+    </div>
+
+    <script>
+
+        // DEFAULT DATA
+        const defaultData = {
+            setOriginal: 0,
+            setSpicy: 0,
+            singleOriginal: 0,
+            singleSpicy: 0,
+            singleDrink: 0,
+            initialOriginal: 21,
+            initialSpicy: 14
+        };
+
+        // LOAD SAVED DATA
+        function loadData() {
+            try {
+                const saved = JSON.parse(
+                    localStorage.getItem("wrapTracker")
+                );
+
+                return saved && typeof saved === "object"
+                    ? { ...defaultData, ...saved }
+                    : { ...defaultData };
+
+            } catch {
+                return { ...defaultData };
+            }
+        }
+
+        let data = loadData();
+
+        // SAVE DATA
+        function saveData() {
+            localStorage.setItem(
+                "wrapTracker",
+                JSON.stringify(data)
+            );
+        }
+
+        // CHANGE SALES COUNTER
+        function change(key, amount) {
+
+            const newValue = data[key] + amount;
+
+            if (newValue < 0) return;
+
+            // Check Original stock
+            if (key === "setOriginal" || key === "singleOriginal") {
+
+                const sold =
+                    data.setOriginal + data.singleOriginal;
+
+                if (amount > 0 && sold >= data.initialOriginal) {
+                    alert("Original stock is sold out!");
+                    return;
+                }
+            }
+
+            // Check Spicy stock
+            if (key === "setSpicy" || key === "singleSpicy") {
+
+                const sold =
+                    data.setSpicy + data.singleSpicy;
+
+                if (amount > 0 && sold >= data.initialSpicy) {
+                    alert("Spicy stock is sold out!");
+                    return;
+                }
+            }
+
+            data[key] = newValue;
+
+            saveData();
+            update();
+        }
+
+        // FORMAT MONEY
+        function money(amount) {
+            return "RM" + amount.toFixed(2);
+        }
+
+        // UPDATE DASHBOARD
+        function update() {
+
+            Object.keys(data).forEach(key => {
+
+                const element = document.getElementById(key);
+
+                if (element) {
+                    element.textContent = data[key];
+                }
+
+            });
+
+            const originalTotal =
+                data.setOriginal + data.singleOriginal;
+
+            const spicyTotal =
+                data.setSpicy + data.singleSpicy;
+
+            const totalWraps =
+                originalTotal + spicyTotal;
+
+            const totalDrinks =
+                data.setOriginal +
+                data.setSpicy +
+                data.singleDrink;
+
+            const setRevenue =
+                (data.setOriginal + data.setSpicy) * 8;
+
+            const wrapRevenue =
+                (data.singleOriginal + data.singleSpicy) * 6;
+
+            const drinkRevenue =
+                data.singleDrink * 3;
+
+            const totalRevenue =
+                setRevenue + wrapRevenue + drinkRevenue;
+
+            document.getElementById("revenue").textContent =
+                money(totalRevenue);
+
+            document.getElementById("totalRevenue").textContent =
+                money(totalRevenue);
+
+            document.getElementById("setRevenue").textContent =
+                money(setRevenue);
+
+            document.getElementById("wrapRevenue").textContent =
+                money(wrapRevenue);
+
+            document.getElementById("drinkRevenue").textContent =
+                money(drinkRevenue);
+
+            document.getElementById("totalWraps").textContent =
+                totalWraps;
+
+            document.getElementById("totalDrinks").textContent =
+                totalDrinks;
+
+            document.getElementById("initialOriginal").value =
+                data.initialOriginal;
+
+            document.getElementById("initialSpicy").value =
+                data.initialSpicy;
+        }
+
+        // UPDATE STARTING STOCK
+        function saveStock() {
+
+            const original = Number(
+                document.getElementById("initialOriginal").value
+            );
+
+            const spicy = Number(
+                document.getElementById("initialSpicy").value
+            );
+
+            if (!Number.isInteger(original) ||
+                !Number.isInteger(spicy) ||
+                original < 0 || spicy < 0) {
+
+                alert("Enter valid whole-number quantities.");
+                return;
+            }
+
+            if (original < data.setOriginal + data.singleOriginal ||
+                spicy < data.setSpicy + data.singleSpicy) {
+
+                alert("Stock cannot be lower than wraps already sold.");
+                return;
+            }
+
+            data.initialOriginal = original;
+            data.initialSpicy = spicy;
+
+            saveData();
+            update();
+
+            alert("Starting stock updated!");
+        }
+
+        // EXPORT CSV
+        function exportCSV() {
+
+            const originalSets = data.setOriginal;
+            const spicySets = data.setSpicy;
+
+            const originalSingles = data.singleOriginal;
+            const spicySingles = data.singleSpicy;
+            const drinkSingles = data.singleDrink;
+
+            const originalTotal =
+                originalSets + originalSingles;
+
+            const spicyTotal =
+                spicySets + spicySingles;
+
+            const totalWraps =
+                originalTotal + spicyTotal;
+
+            const totalDrinks =
+                originalSets + spicySets + drinkSingles;
+
+            const setRevenue =
+                (originalSets + spicySets) * 8;
+
+            const wrapRevenue =
+                (originalSingles + spicySingles) * 6;
+
+            const drinkRevenue =
+                drinkSingles * 3;
+
+            const totalRevenue =
+                setRevenue + wrapRevenue + drinkRevenue;
+
+            const rows = [
+
+                ["CHICKEN WRAP SALES REPORT"],
+                ["Date", new Date().toLocaleDateString()],
+                [],
+
+                ["Product", "Quantity", "Unit Price (RM)", "Revenue (RM)"],
+
+                ["Original Set", originalSets, 8, originalSets * 8],
+                ["Spicy Set", spicySets, 8, spicySets * 8],
+
+                ["Original Wrap", originalSingles, 6, originalSingles * 6],
+                ["Spicy Wrap", spicySingles, 6, spicySingles * 6],
+
+                ["Individual Iced Chocolate", drinkSingles, 3, drinkSingles * 3],
+
+                [],
+
+                ["SUMMARY", "Quantity", "Revenue (RM)"],
+                ["Original Wraps Sold", originalTotal, ""],
+                ["Spicy Wraps Sold", spicyTotal, ""],
+                ["Total Wraps Sold", totalWraps, ""],
+                ["Total Drinks Sold", totalDrinks, ""],
+                ["Total Revenue", "", totalRevenue]
+
+            ];
+
+            const csv = rows.map(row =>
+                row.map(value => {
+
+                    const text = String(value ?? "");
+
+                    return '"' + text.replace(/"/g, '""') + '"';
+
+                }).join(",")
+            ).join("\r\n");
+
+            const blob = new Blob(
+                ["\uFEFF" + csv],
+                { type: "text/csv;charset=utf-8;" }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download =
+                "chicken-wrap-sales-" +
+                new Date().toISOString().slice(0, 10) +
+                ".csv";
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            document.body.removeChild(link);
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // RESET SALES
+        function resetSales() {
+
+            if (!confirm(
+                "Are you sure you want to reset all sales?"
+            )) {
+                return;
+            }
+
+            data.setOriginal = 0;
+            data.setSpicy = 0;
+            data.singleOriginal = 0;
+            data.singleSpicy = 0;
+            data.singleDrink = 0;
+
+            saveData();
+            update();
+        }
+
+        // INITIAL DASHBOARD LOAD
+        update();
+
+    </script>
+
+</body>
+
+</html>
